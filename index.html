@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1180">
+<title>D-Time v1.4 Immigration demo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- A demo with made-up people, clients and amounts. Not connected to any system; nothing is saved or sent. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232f68a5'/%3E%3Cpath d='M26 20h25c18 0 30 13 30 30S69 80 51 80H26z' fill='%23eef1f5'/%3E%3Cpath d='M41 35h9c9 0 15 7 15 15s-6 15-15 15h-9z' fill='%232a5aa6'/%3E%3C/svg%3E">
+<style>.demo-tag{background:#fff4d6;color:#7a4b00;border:1px solid #f2d48a;font:500 12px/1 Roboto,Sarabun,sans-serif;padding:7px 12px;border-radius:99px;white-space:nowrap}.demo-tag i{font-style:normal}@media (max-width:1300px){.demo-tag i{display:none}}</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+<style>
+:root{
+  --primary:#3e87be; --navy:#1f2a44; --steel:#3d7ca6; --steel2:#4a85c0; --green:#5c9a4f; --royal:#4169e1;
+  --heading:#111827; --text:#1f2937; --muted:#6b7280; --line:#e8ecf1; --line2:#e5e7eb; --bg:#fafafa;
+  --th-old:#595959; --red:#d64545; --orange:#e08a2e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Roboto,Sarabun,sans-serif;font-size:14px;color:rgba(0,0,0,.87);background:var(--bg);min-width:1180px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.hidden{display:none!important}
+.mdi{line-height:1}
+.mut{color:var(--muted)}
+#sb{position:fixed;left:0;top:0;bottom:0;width:80px;background:#fff;border-right:1px solid #ececec;z-index:60;transition:width .18s ease,box-shadow .18s;overflow:hidden;display:flex;flex-direction:column}
+#sb.open{width:300px;box-shadow:0 8px 10px -5px rgba(0,0,0,.2),0 16px 24px 2px rgba(0,0,0,.14),0 6px 30px 5px rgba(0,0,0,.12)}
+.sb-logo{height:76px;display:flex;align-items:center;padding-left:23px;border-bottom:1px solid #e0e0e0;flex:none;cursor:pointer}
+.sb-list{flex:1;padding-top:8px;overflow-y:auto;overflow-x:hidden}
+.sb-item{height:46px;display:flex;align-items:center;padding:0 16px 0 28px;cursor:pointer;white-space:nowrap;color:rgba(0,0,0,.87);font-size:15px;user-select:none}
+.sb-item>.mdi:first-child{font-size:24px;color:rgba(0,0,0,.54);width:24px;margin-right:25px;flex:none}
+.sb-item .chev{margin-left:auto;font-size:22px;color:rgba(0,0,0,.54)}
+#sb:not(.open) .sb-item>span,#sb:not(.open) .sb-item .chev,#sb:not(.open) .new-badge{opacity:0}
+.sb-item:hover{background:rgba(0,0,0,.04)}
+.sb-item.active,.sb-item.flyopen{background:rgba(65,105,225,.12);color:var(--royal)}
+.sb-item.active>.mdi:first-child,.sb-item.flyopen>.mdi:first-child{color:var(--royal)}
+.sb-ver{height:68px;border-top:1px solid #e0e0e0;display:flex;align-items:center;padding-left:8px;font-size:11px;flex:none;white-space:nowrap}
+.new-badge{background:#e53935;color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:2px 6px;margin-left:8px;letter-spacing:.04em}
+.fly{position:fixed;left:300px;z-index:70;background:#fff;border-radius:4px;min-width:250px;padding:6px 0;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}
+.fly div{height:46px;display:flex;align-items:center;padding:0 20px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.fly div:hover{background:rgba(0,0,0,.04)}
+.fly div.cur{color:var(--royal);background:rgba(65,105,225,.08)}
+#wrap{margin-left:80px;min-height:100vh}
+#hd{min-height:88px;display:flex;align-items:center;padding:0 32px;background:var(--bg)}
+.hd-left{display:flex;flex-direction:column}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:14px;position:relative}
+.hd-time{font-size:13px;color:var(--muted)}
+.hd-time b{color:var(--heading);margin-left:6px;font-weight:700}
+.avatar{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a5d7a,#141a26);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.hd-user{display:flex;align-items:center;gap:6px;border-left:1px solid #e5e7eb;padding-left:14px;cursor:pointer}
+.hd-user .nm{font-size:13px;font-weight:700;color:var(--heading);text-align:center}
+.hd-user .dp{font-size:12px;color:var(--primary);text-align:center}
+.pmenu{position:absolute;right:0;top:52px;background:#fff;border-radius:4px;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14);min-width:160px;z-index:80;padding:4px 0}
+.pmenu div{padding:10px 18px;font-size:13px;letter-spacing:.06em;font-weight:500;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.pmenu div:hover{background:#f5f5f5}
+#main{padding:0 32px 48px}
+.btn{height:40px;border:0;border-radius:6px;padding:0 18px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;color:#fff}
+.btn .mdi{font-size:18px}
+.btn.navy{background:var(--navy)}
+.btn.steel{background:var(--steel)}
+.btn.green{background:var(--green)}
+.btn.block{width:100%}
+.btn.out{background:#fff;border:1px solid #d1d5db;color:#374151}
+.btn.out-blue{background:#fff;border:1px solid var(--steel);color:var(--steel)}
+.btn.up{text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.pill{height:36px;border-radius:28px;border:0;padding:0 18px;background:var(--steel);color:#fff;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12);white-space:nowrap}
+.pill.out{background:#fff;color:var(--steel);border:1px solid var(--steel);box-shadow:none}
+.pill.green{background:var(--green)}
+.ico-act{font-size:20px;color:#1565c0;margin:0 4px;cursor:pointer}
+.ico-act.red{color:#c62828}
+.ico-act.dark{color:#424242}
+.o-card{background:#fff;border-radius:4px;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12);padding:24px 24px 20px;margin-bottom:24px}
+.o-row{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+.o-row.between{justify-content:space-between;align-items:center}
+.o-field{position:relative;height:40px;border:1px solid rgba(0,0,0,.38);border-radius:4px;display:flex;align-items:center;padding:0 12px;background:#fff;min-width:160px;cursor:text}
+.o-field input{border:0;outline:0;flex:1;font-size:15px;background:transparent;min-width:0}
+.o-field input::placeholder{color:rgba(0,0,0,.6)}
+.o-field>.mdi{font-size:22px;color:rgba(0,0,0,.54)}
+.o-search{width:420px}
+.o-sel{cursor:pointer}
+.o-sel .o-lab{color:rgba(0,0,0,.6);font-size:15px;flex:1;white-space:nowrap}
+.o-sel .val{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-sel.has .o-lab{position:absolute;top:-8px;left:8px;font-size:11px;background:#fff;padding:0 4px;flex:none}
+.o-sel:not(.has) .val{display:none}
+.o-help{color:#ff5252;font-weight:700;font-size:13px;margin-top:5px}
+.o-ipp{width:150px;min-width:150px}
+.o-dis{background:#f5f5f5;border-color:rgba(0,0,0,.2);color:rgba(0,0,0,.45)}
+.o-dis .o-lab{background:#f5f5f5!important}
+.o-tw{overflow-x:auto;border-radius:2px}
+.o-t{width:100%;border-collapse:collapse;font-size:14px}
+.o-t th{background:var(--th-old);color:#fff;font-size:12px;font-weight:700;text-align:left;height:48px;padding:0 16px;border-right:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.o-t th:last-child{border-right:0}
+.o-t td{height:48px;padding:6px 16px;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:middle;border-right:1px solid rgba(0,0,0,.06)}
+.o-t td:last-child{border-right:0}
+.o-t tbody tr:hover{background:#eee}
+.o-t tbody tr:nth-child(even){background:#fafafa}
+.o-t tbody tr:nth-child(even):hover{background:#eee}
+.o-empty{text-align:center;color:rgba(0,0,0,.38);font-size:14px}
+.g-pager{display:flex;justify-content:center;gap:10px;margin:14px 0 18px}
+.g-pager button,.g-pager span{min-width:34px;height:34px;border:0;background:#fff;border-radius:4px;font-size:14px;box-shadow:0 2px 1px -1px rgba(0,0,0,.2),0 1px 1px 0 rgba(0,0,0,.14),0 1px 3px 0 rgba(0,0,0,.12);display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.g-pager span{box-shadow:none;background:transparent}
+.g-pager button.on{background:var(--green);color:#fff}
+.g-pager .mdi{font-size:20px;color:rgba(0,0,0,.54)}
+.chk{width:18px;height:18px;border:2px solid rgba(0,0,0,.54);border-radius:2px;display:inline-block;vertical-align:middle}
+th .chk{border-color:#fff}
+.req{color:#ef4444}
+.nc{height:40px;border:1px solid #d1d5db;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:14px;color:var(--text)}
+.nc input,.nc textarea{border:0;outline:0;flex:1;font-size:14px;background:transparent;min-width:0;color:var(--text)}
+.nc input::placeholder,.nc textarea::placeholder{color:#9ca3af}
+.nc .tail{margin-left:auto;font-size:18px;color:#6b7280}
+.nc .tail2{margin-left:auto;font-size:16px;color:#6b7280;cursor:pointer}
+.nc.sel{cursor:pointer}
+.nc .val{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc .val.ph{color:#9ca3af}
+.nc.area{height:auto;align-items:flex-start;padding:10px 12px}
+.nc.area textarea{min-height:64px;resize:vertical}
+.nc.mini{height:34px;display:inline-flex;min-width:64px}
+.n-tw{overflow-x:auto}
+.n-t{width:100%;border-collapse:collapse;font-size:14px}
+.n-t th{background:#f3f5f8;color:#374151;font-size:12.5px;font-weight:600;text-align:left;height:44px;padding:0 16px;white-space:nowrap}
+.n-t.up th{background:#eef1f5;text-transform:uppercase;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.n-t td{height:50px;padding:8px 16px;border-bottom:1px solid #eef0f3;color:var(--text);vertical-align:middle}
+.n-t tbody tr:hover{background:#f9fafb}
+.n-emptycell{padding:28px!important;text-align:center;color:var(--muted)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;text-align:center}
+.empty b{font-size:14px;color:var(--heading)}
+.empty span{font-size:12px;color:var(--muted)}
+.empty-ic{width:48px;height:48px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-size:22px;color:#6b7280;margin-bottom:6px}
+.n-pager{display:flex;gap:6px}
+.n-pager button{width:30px;height:30px;border:1px solid var(--line2);background:#fff;border-radius:6px;color:#9ca3af;font-size:14px;display:flex;align-items:center;justify-content:center}
+.n-pager button.on{background:var(--steel);border-color:var(--steel);color:#fff;font-weight:600}
+.n-pager button.on.navy{background:var(--navy);border-color:var(--navy)}
+.n-pager button.num{color:#374151}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.chip.ind{background:#eef2ff;color:#3730a3}
+.chip.green{background:#e7f6ec;color:#15803d}
+.chip.red{background:#fde2e2;color:#c62828}
+.cnt{background:#e0ecf8;color:#1f4e79;font-size:11px;font-weight:600;border-radius:10px;padding:2px 8px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line2);margin:22px 0 0}
+.tab{padding:10px 2px;font-size:14px;font-weight:600;color:#374151;cursor:pointer;display:flex;gap:8px;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{border-color:var(--steel2);color:#1f3a68}
+.tab .cnt{background:#e8edf3;color:#475569}
+.applied{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:14px}
+.apchip{background:#eef2f7;border-radius:14px;padding:4px 10px;font-size:11.5px;color:#374151;display:inline-flex;gap:6px;align-items:center}
+.apchip .mdi{font-size:13px;cursor:pointer}
+.doc-link{color:#2c5ea6;font-weight:600;text-decoration:underline}
+.hr{height:1px;background:#e5e7eb;margin:22px 0}
+.map{height:170px;border-radius:6px;overflow:hidden;position:relative;background:#e9ecef}
+.map svg{width:100%;height:100%;display:block}
+.ddm{position:fixed;z-index:100;background:#fff;border-radius:4px;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12);max-height:300px;overflow-y:auto;padding:6px 0}
+.ddm-o{padding:12px 16px;font-size:14px;cursor:pointer;white-space:nowrap}
+.ddm-o:hover{background:#f5f5f5}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#323232;color:#fff;padding:12px 20px;border-radius:4px;font-size:13.5px;opacity:0;transition:all .2s;z-index:120;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.im-title{font-size:22px;margin:0 0 0 10px}
+.im-bar{gap:16px}
+.im-bar .o-search{max-width:100%}
+.im-box{border:1px solid rgba(0,0,0,.08);border-radius:4px;padding:12px}
+.im-more{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.im-more button{width:36px;height:36px;border:0;border-radius:50%;background:#1e88e5;color:#fff;font-size:20px}
+.im-tick{width:18px;height:18px;margin:0;vertical-align:middle;cursor:pointer}
+.im-act{display:block;text-align:right}
+.im-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.im-head b{font-size:19px}
+.im-f{margin-bottom:16px;min-width:0}
+.im-l{font-weight:600;font-size:14px;color:rgba(0,0,0,.72);margin-bottom:5px}
+.im-l i,.im-red,.im-l em{color:#d32f2f;font-style:normal}
+.im-f .o-field,.im-3 .o-field,.im-2 .o-field,.o-t .o-field{width:100%;min-width:0}
+.o-sel .o-lab{overflow:hidden;text-overflow:ellipsis}
+.im-f .o-sel.has .o-lab,.o-t .o-sel.has .o-lab{display:none}
+.im-2,.im-3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;margin-top:20px}
+.im-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}
+.im-2.tight,.im-3.tight{gap:14px 10px;margin:14px 0 20px}
+.im-area{width:100%;border:1px solid rgba(0,0,0,.38);border-radius:4px;padding:10px 12px;font-size:14px;resize:vertical;background:#fff}
+.im-up{background:#25505c;color:#fff;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+.im-olive{background:#443f2c}
+.im-pay{background:#b2e4dc;color:#fff}
+.im-foot{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.im-foot .btn:not(.out),.im-foot .out{text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+.im-fl{cursor:text}
+.im-fl input{height:100%;position:relative;z-index:1}
+.im-fl span{position:absolute;left:12px;right:36px;top:50%;transform:translateY(-50%);color:rgba(0,0,0,.6);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.im-fl input:focus~span,.im-fl input:not(:placeholder-shown)~span{top:0;left:8px;right:auto;font-size:11px;background:#fff;padding:0 4px;z-index:2}
+.im-h{border-left:3px solid #1e5bd6;border-radius:8px;background:#edf5fd;color:#174fb8;font-weight:700;padding:10px 12px;margin-bottom:14px}
+.im-card{border:1px solid #cfd4da;border-radius:8px;padding:14px;margin-bottom:14px;background:#fff;position:relative}
+.im-card[hidden],[data-imp][hidden]{display:none}
+.im-tb>label{display:flex;align-items:center;gap:8px;border:1px solid #b9bec4;border-radius:4px;background:#f3f4f6;padding:9px 12px;font-weight:600;margin-bottom:12px;cursor:pointer}
+.im-tb>label input,.im-see input{width:17px;height:17px;margin:0;flex:none}
+.im-docs{margin-top:24px}
+.im-dh{font-size:17px;margin-bottom:8px}
+.im-docs .n-t td{height:42px}
+.im-dep .im-3{margin:0 40px 0 0}
+.im-x{position:absolute;right:12px;top:12px;border:0;background:none;font-size:20px;color:#6b7280}
+#imDep{margin-top:18px}
+.im-tabs{display:flex;gap:4px;border-bottom:1px solid #dfe3e8;margin-bottom:14px}
+.im-tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:12px 14px;font-weight:600;font-size:13px;letter-spacing:.06em;color:#6b7280}
+.im-tabs button.on{color:#1f4f99;border-color:#1f4f99}
+.im-chip{display:inline-flex;align-items:center;gap:6px;background:#8d8d8d;color:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600}
+.im-chip.on{background:#1f5fae}
+.im-info{background:#e6f0fb;color:#1565c0;border-radius:4px;padding:12px 16px;margin:8px 0 22px;display:flex;gap:10px;align-items:center}
+.im-e{color:#1f6f97;font-weight:700;font-size:12.5px;margin-bottom:12px}
+.im-fin{background:#f6f8fd;border:1px solid #e4e9f4;border-radius:12px;padding:18px}
+.im-fin hr{border:0;border-top:1px solid #dfe4ee;margin:6px 0 16px}
+.im-fin p{margin:4px 0 0;color:#1e4fd6;font-size:12.5px}
+.im-r5,.im-r7{display:grid;gap:12px;align-items:end;margin-top:12px;grid-template-columns:2fr 1.8fr 1.4fr 1fr 1.6fr}
+.im-r7{grid-template-columns:1.7fr 1.3fr 1.2fr 1.2fr 1.2fr .8fr 1fr}
+.im-r5>.btn,.im-r7>.btn{margin-bottom:16px;padding:0 10px}
+.im-fin .btn:disabled,.im-foot .btn:disabled{opacity:.7;cursor:default}
+.im-inv{margin-top:18px}
+.im-inv .cnt{background:#e3edfb;color:#1f4f99;border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px}
+.im-inv>div{border:1px dashed #d5dae2;border-radius:10px;text-align:center;color:#6b7280;padding:18px;margin-top:12px}
+.im-see{display:flex;gap:10px;align-items:center;cursor:pointer}
+.em .btn.steel{background:#0a7ea5}
+.em .btn.out-blue{border-color:#0a7ea5;color:#0a7ea5}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="sb"></nav>
+  <div id="wrap">
+    <header id="hd"></header>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="fly" class="fly hidden"></div>
+<div id="ddm" class="ddm hidden"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+
+const USER = {name:'Thanakorn Saithong', dept:'Immigration & Relocation', initials:'TS'};
+
+const MENU = [
+  {label:'Immigration', icon:'airplane', children:[['Immigration Matter','immigration-matter'],['Immigration Docket','immigration-docket'],['Place of issue','place-of-issue'],['Work Place of issue','work-place-of-issue'],['Case Type','case-type']]},
+];
+
+const $ = s => document.querySelector(s);
+const ic = (n, c='') => `<i class="mdi mdi-${n} ${c}"></i>`;
+const pad = n => String(n).padStart(2,'0');
+const now = () => new Date();
+const fmtTime = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const dmy = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg||'Demo: this is not connected'; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+const LOGO = (s=50) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><linearGradient id="lg${s}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2450a3"/><stop offset="1" stop-color="#3b82a6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#lg${s})"/><path d="M26 20h25c18 0 30 13 30 30S69 80 51 80H26z" fill="#eef1f5"/><path d="M41 35h9c9 0 15 7 15 15s-6 15-15 15h-9z" fill="#2a5aa6"/><path d="M45 42l7 8" stroke="#f5d547" stroke-width="4.5" stroke-linecap="round"/><path d="M52 50l1 12" stroke="#f5d547" stroke-width="4.5" stroke-linecap="round"/><path d="M52 50l10-5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+const oCard = (inner, cls='') => `<div class="o-card ${cls}">${inner}</div>`;
+const pill = (t, cls='') => `<button class="pill ${cls}" data-toast>${t}</button>`;
+const oSearch = (ph='Search', helper=true, w) => `<div><div class="o-field o-search" ${w?`style="width:${w}px"`:''}><input placeholder="${ph}">${ic('magnify')}</div>${helper?'<div class="o-help">* input text and enter for search</div>':''}</div>`;
+const oSel = (label, opts, w, val, cls='', st='') => `<div class="o-field o-sel ${val?'has':''} ${cls}" data-dd="${opts}" style="${w?`width:${w}px;`:''}${st}"><span class="o-lab">${label}</span><span class="val">${val||''}</span>${ic('menu-down')}</div>`;
+const ipp = n => oSel('Items per page','10|20|50|100|200',150,n,'o-ipp');
+const gPager = (pages, on=1) => `<div class="g-pager"><button>${ic('chevron-left')}</button>${pages.map(p=>p==='…'?'<span>…</span>':`<button class="${p===on?'on':''}">${p}</button>`).join('')}<button>${ic('chevron-right')}</button></div>`;
+const oTable = (cols, rows, o={}) => `<div class="o-tw"><table class="o-t" ${o.minW?`style="min-width:${o.minW}px"`:''}><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td class="o-empty" colspan="${cols.length}">${o.empty||'No data available'}</td></tr>`}</tbody></table></div>`;
+const editDel = () => `<span style="white-space:nowrap">${ic('pencil','ico-act')}${ic('delete','ico-act red')}</span>`;
+
+const btn = (t, cls='steel', icn, go) => `<button class="btn ${cls}" ${go?`data-go="${go}"`:'data-toast'}>${icn?ic(icn):''}${t}</button>`;
+const emptyState = (t='No data available', s='Try adjusting your search filters or date range.') => `<div class="empty"><div class="empty-ic">${ic('file-document-outline')}</div><b>${t}</b><span>${s}</span></div>`;
+const nTable = (cols, rows, o={}) => `<div class="n-tw"><table class="n-t ${o.cls||''}" ${o.minW?`style="min-width:${o.minW}px"`:''}><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="n-emptycell">${o.empty!==undefined?o.empty:emptyState()}</td></tr>`}</tbody></table></div>`;
+const rpp = (n=10) => `<span class="rpp">Rows per page: <span class="nc sel mini" data-dd="10|20|50|100"><span class="val">${n}</span>${ic('chevron-down','tail')}</span></span>`;
+const chip = (t, c='ind') => `<span class="chip ${c}">${t}</span>`;
+const applied = (t) => `<div class="applied">Applied: <span class="apchip">${t} ${ic('close')}</span></div>`;
+
+const PAGES = {};
+const INIT = {};
+
+(() => {
+const V1 = true;
+const on = n => dmy(new Date(Date.now() + n * 864e5)), q = s => document.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
+const at = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const bi = a => a.map(x => Array.isArray(x) ? (x[1] ? x[0] + ' │ ' + x[1] : x[0]) : x).join('|'); 
+
+const FILE = ['Global', 'Local', 'Personal'], STAT = ['Active', 'Close'], WHO = ['PK', 'TS', 'NW'];
+const NAT = ['American', 'Australian', 'British', 'Canadian', 'Danish', 'Dutch', 'French', 'German', 'Indian', 'Japanese', 'Singaporean', 'Swedish'];
+const VISA = ['Business/Work (Non-B)', 'Family/Dependant (Non-O)', 'Long-Stay Retirement (Non-O-A)', '10-Year Retirement (Non-O-X)', 'Education (Non-ED)', 'Investment, BOI (Non-IM)', 'LTR Entry', 'LTR หลายครั้งเข้าออก', 'Smart Visa T (Talent)', 'Smart Visa I (Investor)', 'Smart Visa E (Executive)', 'Privilege Entry (Thai Elite)', 'Destination Thailand Visa (DTV)', 'Permanent Residence'];
+const LTR = ['Wealthy Global Citizens', 'Wealthy Pensioners', 'Work-From-Thailand Professionals', 'Highly-Skilled Professionals', 'Dependants of the above categories'];
+const PLACE = [['BOI'], ['IEAT'], ['One Stop Service Center-TIESC, One Bangkok'], ['Immigration Bureau, Chaengwattana, Bangkok'], ['Immigration Office at Nontaburi Province'], ['Immigration Office at Ayuthhaya Province'], ['Immigration Office at Samutprakarn Province'], ['Immigration Office Rayong Province'], ['Immigration Office Pathum Thani Province'], ['LTR Section at TIESC, One Bangkok'], ['Ministry of Foreign Affairs (MFA), Bangkok', 'กระทรวงการต่างประเทศ'], ['Immigration Bureau, Chaeng Wattana', 'สำนักงานตรวจคนเข้าเมือง แจ้งวัฒนะ'], ['Immigration Office, Thailand Investment and Expat Services Center, One Bangkok'], ['LTR Visa Unit, Thailand Investment and Expat Services Center', 'หน่วย LTR Visa TIESC'], ['Thai e-Visa Online', 'ระบบ e-Visa ออนไลน์']];
+const AREA = 'Bangkok Area Employment Office, Area ', PROV = 'Provincial Employment Office, ';
+const WPLACE = [['Employment Department at the One Stop Service Center'], ['Employment Department, Ministry of Labour (Mit Maitri) Din Daeng'], ['BOI'], ['IEAT'], ['Samutsakorn Provincial Employment Office'], ['Employment Office Pathumthani Province'], ['Nonthaburi Provincial Employment Office'], ['Provincial Labour Office, Ayutthaya Province'], ['One Stop Service Center, Bangkok'], ['Employment Office Samut Sakorn Province'], ['Employment Department at Rayong Province'], ['The Employment of Labour Area 10'], ['The Employment Office Area#6'], ['Employment Dept at TIESC, One Bangkok'], ['Foreigner Work Permit Service Center (IT Square Laksi Plaza)'], ['TIESC — One Bangkok, Bangkok (BOI / IEAT / DMF / LTR / SMART)', 'TIESC วันแบงคอก'], ['Office of Foreign Workers Administration (OFWA), Din Daeng'],
+  ...[...Array(10).keys()].map(i => [AREA + (i + 1), i ? 'พื้นที่ ' + (i + 1) : 'สำนักงานจัดหางานกรุงเทพมหานครพื้นที่ 1']),
+  [PROV + 'Rayong', 'สำนักงานจัดหางานจังหวัดระยอง'], [PROV + 'Chonburi', 'จัดหางานชลบุรี'], [PROV + 'Chachoengsao', 'จัดหางานฉะเชิงเทรา'], [PROV + 'Samut Prakan', 'จัดหางานสมุทรปราการ'], [PROV + 'Samut Sakhon', 'จัดหางานสมุทรสาคร'], [PROV + 'Pathum Thani', 'จัดหางานปทุมธานี'], [PROV + 'Nonthaburi', 'จัดหางานนนทบุรี'], ['Foreigner Work Permit Service Center in Bangkok 6 (at DOE 10)']];
+const CASE = [['LTR VISA'], ['NON-BOI', 'วีซ่าและใบอนุญาตทำงาน'], ['BOI', 'วีซ่าและใบอนุญาตทำงานภายใต้การส่งเสริมการลงทุน'], ['IEAT', 'วีซ่าและใบอนุญาตทำงานภายใต้การนิคมอุตสาหกรรม'], ['DMF', 'วีซ่าและใบอนุญาตทำงานภายใต้กรมการเชื้อเพลิงธรรมชาติ'], ['MEDIA', 'วีซ่าและใบอนุญาตทำงานของผู้ทำงานด้านสื่อ']];
+
+const WORK = [['New Visa', 'วีซ่าใหม่', 'V'], ['Visa Renewal', 'ต่ออายุ', 'V'], ['Visa Cancellation', 'ยกเลิกวีซ่า', 'VC'], ['New Work Permit', 'ใบอนุญาตทำงานใหม่', 'W'], ['Work Permit Renewal', 'ต่ออายุ', 'W'], ['Work Permit Cancellation', 'ยกเลิก', 'WC'], ['Work Permit Amendment', 'เปลี่ยนแปลงแก้ไขใบอนุญาตทำงาน', 'W'], ['Urgent Work Permit', 'ใบอนุญาตทำงานเร่งด่วน', 'W'], ['Urgent Work Permit Extension', 'ขยายเร่งด่วน', 'W'], ['New Visa and Work Permit', 'วีซ่าใหม่และใบอนุญาตทำงาน', 'VW'], ['Visa & Work Permit Renewal', 'ต่ออายุ', 'VW'], ['Visa and Work Permit Cancellation', 'ยกเลิกวีซ่าและใบอนุญาตทำงาน', 'VWC'], ['New LTR', 'วีซ่าพำนักระยะยาวใหม่', 'WL'], ['LTR Renewal', 'ต่ออายุ', 'WL'], ['LTR Cancellation', 'ยกเลิก', 'WLC'], ['Police Clearance Certificate', 'ใบรับรองความประพฤติ', 'I'], ['Legalization', 'รับรองเอกสาร', 'I'], ['Notarial Services', 'รับรองลายมือชื่อ/เอกสาร', 'I'], ['90-Day Report', 'รายงานตัว 90 วัน', 'R'], ['Annual Report', 'รายงานตัวประจำปี', 'R'], ['Transfer of Endorsement', 'โอนตราประทับวีซ่า', 'PI'], ['Personal Income Tax Filing', 'ยื่นแบบภาษีเงินได้', 'T'], ['Other Immigration Service', 'งานบริการอื่น ๆ', 'I']];
+const DSTAT = [['Ongoing', 'ดำเนินการอยู่'], ['Complete', 'ดำเนินการเสร็จสิ้น'], ['Request Payment']];
+
+const PRM = 'Pacific Rim Machinery (Thailand) Co., Ltd.', NLE = 'Northlake Electronics (Thailand) Ltd.', MSS = 'Mekong Software Solutions Co., Ltd.', LKM = 'Lantern Kite Mobility Pte. Ltd.', RHL = 'Riverside Holdings Ltd.';
+const MEN = [ 
+  ['GA-0007(1)', 'Mr. Perry Larch', PRM, PRM, 'Global', 'PK', 'Active'], ['GA-0001(1)', 'Mr. Dexter Willow', NLE, NLE, 'Global', 'PK', 'Active'], ['GA-0002(1)', 'Mr. Basil Fennel', LKM, MSS, 'Global', 'TS', 'Active'],
+  ['GA-0003(1)', 'Mr. Rowan Saffron', LKM, RHL, 'Global', '', 'Active'], ['GA-0004(1)', 'Mr. Linus Bramble', LKM, MSS, 'Global', '', 'Active'], ['GA-0005(1)', 'Mr. Osric Garnet', LKM, MSS, 'Global', 'TS', 'Active'], ['GA-0006(1)', 'Mr. Edric Birch', LKM, MSS, 'Global', 'TS', 'Active'],
+  ['GA-0008(2)', 'Ms. Nerine Jasper', LKM, '', 'Global', 'PK', 'Active'], ['GA-0009(2)', 'Ms. Poppy Raven', LKM, '', 'Global', 'PK', 'Active'], ['GA-0010(1)', 'Mr. Kester Ivory', PRM, PRM, 'Global', 'PK', 'Active'], ['LA-ABC-0001(2)', 'Mr. Finn Yew', RHL, RHL, 'Local', 'NW', 'Active'],
+  ['LA-ABC-0002(1)', 'Mr. Jonah Teal', RHL, RHL, 'Local', 'NW', 'Close'], ['GA-0011(1)', 'Ms. Hazel Plover', NLE, '', 'Global', '', 'Close'], ['PS-0001(1)', 'Mr. Alder Quince', 'Mr. Alder Quince', '', 'Personal', '', 'Close'], ['GA-0012(1)', 'Mrs. Cleo Marlin', LKM, '', 'Global', 'PK', 'Close']];
+const man = no => MEN.find(x => x[0] === no);
+const DOCKET = [ 
+  [4, 'GA-0007(1)', 'QT-0001', 118, 0, null, '', '-', 0], [18, 'GA-0001(1)', 'QT-0002', -4, 210, null, '', '-', 0], [1, 'GA-0001(1)', 'QT-0002', -4, 210, null, 'INV-0010', 'Invoice', 0], [8, 'GA-0002(1)', 'QT-0003', 96, -52, null, 'INV-0011', 'Receive', 2],
+  [7, 'GA-0003(1)', 'QT-0004', 88, -45, null, 'INV-0012', 'Receive', 1], [8, 'GA-0004(1)', 'QT-0005', 75, -44, null, 'INV-0013', 'Invoice', 0], [10, 'GA-0005(1)', 'QT-0005', 75, -44, null, 'INV-0014', 'Draft', 0], [20, 'GA-0010(1)', 'QT-0006', 41, 41, null, '', '-', 0],
+  [12, 'LA-ABC-0001(2)', 'QT-0007', null, 160, 3480, 'INV-0015', 'Receive', 1], [2, 'LA-ABC-0002(1)', 'QT-0008', -30, -30, null, 'INV-0016', 'Receive', 1], [15, 'GA-0011(1)', '', null, null, null, 'INV-0017', 'Receive', 1], [21, 'PS-0001(1)', 'QT-0009', 300, null, null, 'INV-0018', 'Cancel', 1]];
+const none = V1 ? '-' : '—', day = n => n == null ? none : on(n);
+const left = r => { const d = [r[3], r[4], r[5]].filter(x => x != null); if (V1 || !d.length || r[8] === 1) return none; const n = Math.min(...d); return n < 0 ? `<span style="color:#c62828;font-weight:600">${-n} days late</span>` : n ? n + ' days' : '<span style="color:#c62828;font-weight:600">Today</span>'; };
+
+const tick = l => `<input type="checkbox" class="im-tick" aria-label="${l}">`;
+const four = `<span style="white-space:nowrap">${ic('pencil', 'ico-act')}${ic('delete', 'ico-act red')}${ic('calendar-plus', 'ico-act dark')}${ic('calendar-check', 'ico-act')}</span>`;
+const filter = (l, opts, k, w) => oSel(l, 'All|' + opts, w).replace('data-dd=', `data-k="${k}" data-dd=`);
+const payBtn = `<button class="pill" data-toast>${ic('cash')} Payment request</button>`;
+const list = o => { LIST = o; return oCard(`<div class="o-row between" style="margin:14px 0 18px"><div class="im-title">${o.title}</div><button class="pill" ${o.add ? `data-go="${o.add}"` : 'data-toast'}>Add ${ic('plus')}</button></div>
+  <div class="o-row im-bar">${oSearch('Search', false, o.filters ? 480 : 420)}${o.filters || ''}</div>
+  ${o.more ? `<div class="im-more"><button data-imright aria-label="More columns">${ic('chevron-double-right')}</button></div>` : ''}
+  <div class="im-box"><div class="o-row between" style="margin:0">${ipp(100)}${o.pay === 'top' ? payBtn : ''}</div>${gPager(o.pages || [1])}${oTable(o.cols, o.rows, {minW:o.minW})}</div>`); };
+let LIST = null;
+
+const up = (l, f, req, cls = '') => `<div class="im-f ${cls}"><div class="im-l">${l}${req ? ' <i>*</i>' : ''}</div>${f}</div>`;
+const txt = (l, ph = '', off) => `<div class="o-field ${off ? 'o-dis' : ''}"><input placeholder="${ph}" aria-label="${at(l)}" ${off ? 'disabled' : ''}></div>`;
+const pick = (opts, v = '', ph = '') => `<div class="o-field o-sel ${v ? 'has' : ''}" data-dd="${at(opts)}"><span class="o-lab">${ph}</span><span class="val">${v}</span>${ic('menu-down')}</div>`;
+const date = (l, ph = '') => `<div class="o-field"><input placeholder="${ph}" aria-label="${at(l)}">${ic('calendar-month')}</div>`;
+const T = (l, req, ph, off) => up(l, txt(l, ph, off), req), S = (l, opts, req, v) => up(l, pick(opts, v), req), D = (l, req) => up(l, date(l, 'DD/MM/YYYY'), req);
+
+const ft = (l, icon) => `<label class="o-field im-fl"><input placeholder=" "><span>${l}</span>${icon ? ic(icon) : ''}</label>`, fs = (l, opts) => oSel(l, at(opts)), fd = l => ft(l, 'calendar-month');
+const area = (l, n = 3) => `<textarea class="im-area" rows="${n}" aria-label="${at(l)}"></textarea>`;
+const file = `<button class="btn im-up" data-toast>${ic('cloud-upload')} Upload file</button>`;
+const foot = (first, back, pay) => `<div class="im-foot">${first ? `<button class="btn im-olive" data-toast>${first}</button>` : ''}<button class="btn navy" data-toast>Save</button><button class="btn out" data-go="${back}">Cancel</button>${pay ? `<button class="btn im-pay" disabled>Request payment</button>` : ''}</div>`;
+
+const P = {
+  'immigration-matter':() => list({title:'Immigration Matter', add:'immigration-matter-add', pages:[1, 2, 3], filters:filter('Agency', FILE.join('|'), 4, 200) + filter('Case Worker', WHO.join('|'), 5, 200) + filter('Status', STAT.join('|'), 6, 200), data:MEN,
+    cols:['File No.', 'Principal Applicant', 'Client Name', 'Host Company', 'Case Worker(s)', 'Status', ''], rows:MEN.map(m => [m[0], m[1], m[2], m[3], m[5], m[6], four])}),
+  'immigration-docket':() => list({title:'Immigration Docket', add:'immigration-docket-add', pay:'top', more:true, minW:2300, pages:[1, 2, 3], filters:filter('Work Type', bi(WORK), 0, 330) + filter('Status', bi(DSTAT), 1, 300), data:DOCKET.map(d => [bi([WORK[d[0]]]), bi([DSTAT[d[8]]])]),
+    cols:[tick('All rows'), 'Work Type', 'File No', 'Principal Applicant', 'Client Name', 'Host Company', 'Quotation', 'Remaining', 'Visa Expiry', 'WP Expiry', 'LTR Expiry', 'Invoice No.', 'Invoice Status', 'Case Worker(s)', 'Status', ''],
+    rows:DOCKET.map(d => { const m = man(d[1]); return [tick(d[1]), WORK[d[0]][0] + ' | ' + WORK[d[0]][1], d[1], m[1], m[2], m[3], d[2] || none, left(d), day(d[3]), day(d[4]), day(d[5]), d[6] || none, d[7] === '-' ? none : d[7], m[5], DSTAT[d[8]][0], editDel()]; })}),
+  'place-of-issue':() => names('Immigration Place of issue List', PLACE),
+  'work-place-of-issue':() => names('Immigration Work Place of issue List', WPLACE),
+  'case-type':() => names('Immigration Case Type List', CASE),
+  'immigration-matter-add':() => head('New Immigration Matter', 'immigration-matter') + oCard(`<div class="im-3">
+    <div><div class="im-h">${ic('account')} CLIENT | ข้อมูลลูกค้า/ผู้ยื่นคำขอ</div>${S('Client Category | ประเภทลูกค้า', FILE.join('|'), 1)}${S('Client Name | ผู้ว่าจ้าง', [...new Set(MEN.map(m => m[2]))].join('|'))}${T('Host Company | บริษัทในประเทศไทย', 0, 'ชื่อบริษัทในไทย')}${T('Principal Applicant | ชื่อผู้ยื่นคำขอหลัก', 1, 'ชื่อ นามสกุล')}${T('Passport | เลขหนังสือเดินทาง', 1, 'เลขหนังสือเดินทาง')}${S('Nationality | สัญชาติ', NAT.join('|'), 1)}${T('Contact Number | ข้อมูลติดต่อ เบอร์โทร')}${T('Contact Email | ข้อมูลติดต่อ อีเมล', 1, 'email@example.com')}${T('File No. | เลขที่แฟ้ม', 0, 'Auto-generate', 1)}${S('Case Worker', WHO.join('|'), 1)}${S('Sub Case Worker', WHO.join('|'))}</div>
+    <div><div class="im-card"><div class="im-h">${ic('passport')} VISA | วีซ่า</div>${S('Visa Type | ประเภทวีซ่า', VISA.join('|'))}${D('Visa Issue Date | วันที่ออกวีซ่า')}${S('Place of Issue | สถานที่ออกวีซ่า', bi(PLACE))}${D('Visa Expire Date | วันที่วีซ่าหมดอายุ')}</div>
+      ${tickBox('star', 'LTR | มีวีซ่าประเภท LTR (พำนักระยะยาว)', S('LTR Category | ประเภท LTR', LTR.join('|')) + T('LTR Reference | เลขที่อ้างอิง/อนุมัติ LTR') + D('LTR Issue Date | วันที่อนุมัติ LTR') + D('LTR Expiry Date | วันที่ LTR หมดอายุ'))}</div>
+    <div>${tickBox('key-variant', 'Work Permit | ใบอนุญาตทำงาน', T('Alien ID | หมายเลขประจำตัวคนต่างด้าว') + T('Work Permit Number | เลขที่ใบอนุญาต') + D('Work Issue Date | วันที่ออกใบอนุญาต') + S('Work Place of Issue | สถานที่ออก', bi(WPLACE)) + D('Work Expire Date | วันที่ใบอนุญาตหมดอายุ'))}
+      ${tickBox('file-document-outline', 'Personal Income Tax Filing | การยื่นภาษีเงินได้บุคคลธรรมดา', S('Tax Type | ภ.ง.ด. 90, 91, 95', TAX) + T('Tax ID | เลขประจำตัวผู้เสียภาษี') + S('Type of Income | ประเภทเงินได้', INCOME) + T('Calendar Year (Tax) | ปีภาษี'))}</div></div>
+    <div id="imDep"></div><button class="btn out-blue block" id="imAddDep">${ic('plus')} ADD APPLICANT / DEPENDANT</button>
+    <div class="im-card im-docs"><div class="im-dh">${ic('file-document-outline')} <b>อัปโหลดเอกสาร</b></div><p><b>อัปโหลดไฟล์แยกตามประเภทเอกสาร (รองรับ .pdf เท่านั้น)</b><br>เลือกอัปโหลดเฉพาะเอกสารที่มี</p>${nTable(['ประเภทเอกสาร', 'ไฟล์', 'จัดการ'], DOCS.map(d => [d, '<span class="mut">—</span>', `<button class="btn out" style="height:32px" data-toast>${ic('upload')} Upload</button>`]))}</div>
+    <div class="im-2" style="margin-top:22px">${up('Remark', area('Remark', 1))}${S('Status', STAT.join('|'), 0, 'Active')}</div>${foot('Save and create docket', 'immigration-matter')}`),
+  'immigration-docket-add':() => head('New Immigration Docket', 'immigration-docket') + `<div class="tabs im-tabs" role="tablist"><button class="on" role="tab" aria-selected="true" data-imt="work">INTERNAL WORK</button><button role="tab" aria-selected="false" data-imt="line">INTERNAL TIMELINE</button></div>
+    <div data-imp="work">${oCard(`<span class="im-chip" id="imChip">${ic('tag')} <span>เลือก Work Type ด้านล่าง</span></span>
+      <div class="im-3 tight">${fs('Work Type | ประเภทงาน *', bi(WORK)).replace('data-dd=', 'id="imWork" data-dd=')}${ft('Passport | เลขหนังสือเดินทาง *')}${fs('File No. | เลขที่แฟ้ม', MEN.map(m => m[0]).join('|'))}${ft('Principal Applicant | ชื่อผู้ยื่นคำขอหลัก *')}${fs('Client Name | ผู้ว่าจ้าง *', [...new Set(MEN.map(m => m[2]))].join('|'))}<label class="o-field im-fl o-dis"><input placeholder=" " disabled><span>Host Company | บริษัทในประเทศไทย</span></label>${fs('Nationality | สัญชาติ *', NAT.join('|'))}${ft('Global Case No. | เลขที่เคสจาก Global')}${fs('Case Type | ประเภทเคส *', bi(CASE))}${fs('Case Worker', WHO.join('|'))}${fs('Sub Case Worker', WHO.join('|'))}</div>
+      <div id="imType" aria-live="polite"><div class="im-info">${ic('information')} เลือก Work Type ด้านบนเพื่อแสดงฟิลด์ที่เกี่ยวข้อง</div></div>
+      <div class="im-l">${ic('paperclip')} Upload Document | อัปโหลดไฟล์</div><div style="margin-bottom:20px">${file.replace('Upload file', 'Upload')} <em class="im-red">Support .pdf files only *</em></div>
+      <div class="im-2 tight">${ft('Remark | หมายเหตุ')}${fs('Status *', bi(DSTAT))}</div>`)}
+    ${oCard(`<div class="im-e">E · การเงิน &amp; สถานะ INVOICE</div><div class="im-fin"><b>ใบเสนอราคา (Quotation)</b><div class="im-r5">${up('เลขที่ใบเสนอราคา / Quotation ID', pick(DOCKET.map(d => d[2]).filter((x, i, a) => x && a.indexOf(x) === i).join('|'), '', 'เลือกใบเสนอราคา'), 1)}${T('Customer Name', 0, '—', 1)}${T('Price', 0, '0.00', 1)}${T('Currency', 0, '—', 1)}<button class="btn out" disabled>${ic('eye')} ดูใบเสนอราคา / View</button></div><hr>
+      <b>เพิ่มใบแจ้งหนี้ (Add invoice)</b><p>แสดงเฉพาะ Invoice ของลูกค้าและใบเสนอราคาที่เลือก</p><div class="im-r7">${up('เลขที่ Invoice', pick(DOCKET.map(d => d[6]).filter(Boolean).join('|'), '', 'พิมพ์เลข Invoice หรือชื่อลูกค้า'), 1)}${T('Customer Name', 0, '—', 1)}${T('วันที่ออก Invoice', 0, 'dd/mm/yyyy', 1)}${T('วันครบกำหนดชำระ', 0, 'dd/mm/yyyy', 1)}${T('Document Status', 0, '—', 1)}<button class="btn out" disabled>Clear</button><button class="btn out" disabled>${ic('plus')} Add invoice</button></div></div>
+      <div class="im-inv"><b>รายการ Invoice ของ docket นี้</b> <span class="cnt">0</span><div>${ic('file-document-outline')} ยังไม่มี Invoice ของ docket นี้</div></div>`)}</div>
+    <div data-imp="line" hidden>${oCard(`<div class="im-title" style="margin-bottom:2px">Update Status</div><p class="mut" style="margin:0 0 20px">Update the work status and add notes. Choose whether this update is visible to the client.</p>
+      <div class="im-3">${S('Status', 'In Progress|Completed|Payment Pending', 1)}${up('Case worker', `<div class="o-field o-dis">${USER.name}</div>`)}${up('Status Time', `<div class="o-field o-dis">${on(0)}</div>`)}</div>
+      <div class="im-2">${up('Status Note', area('Status Note', 3), 1)}<div class="im-f"><div class="im-l">Client Visibility</div><p class="mut" style="margin:0 0 10px">Choose whether this update is visible to the client.</p><label class="im-see"><input type="checkbox"> Show this update on client progress page</label></div></div>`)}</div>
+    <div class="im-foot" style="justify-content:flex-end"><button class="btn out" data-go="immigration-docket">Cancel</button><button class="btn green" data-toast>${ic('content-save')} Save</button><button class="btn im-pay" disabled>Request payment</button></div>`,
+};
+const TAX = 'ภ.ง.ด. 90|ภ.ง.ด. 91|ภ.ง.ด. 95', INCOME = 'เงินเดือน|ธุรกิจ|รายได้อื่น ๆ';
+const DOCS = ['Passport (ID Page) | หน้าข้อมูล', 'Visa Page | หน้าวีซ่า', '90-Day Report | รายงาน 90 วัน', 'Marriage Cert. | ใบสมรส', 'Birth Cert. | สูติบัตร', 'Degree Cert. | ปริญญาบัตร', 'Work Permit / DWP | ใบอนุญาตทำงาน', 'Copy Passport - Spouse | สำเนาพาสปอร์ตคู่สมรส', 'Copy Passport - Children | สำเนาพาสปอร์ตบุตร', 'Others | อื่น ๆ'];
+const names = (title, a) => list({title, cols:['Title', ''], rows:a.map(x => [x.filter(Boolean).join(' | '), `<span class="im-act">${editDel()}</span>`])});
+const head = (t, r) => `<div class="im-head"><b>+ ${t}</b><button class="btn out" data-go="${r}">${ic('arrow-left')} Back</button></div>`;
+const tickBox = (icon, l, body) => `<div class="im-tb"><label><input type="checkbox" data-imbox> ${ic(icon)} ${l}</label><div class="im-card" hidden>${body}</div></div>`;
+const SETS = {
+  V:() => fs('Visa Type | ประเภทวีซ่า', VISA.join('|')) + fd('Visa Issue Date | วันที่ออก') + fs('Place of Issue | สถานที่ออก', bi(PLACE)) + fd('Visa Expiry Date | วันที่หมดอายุ'),
+  W:() => ft('Alien ID | คนต่างด้าว (13 หลัก)') + ft('Work Permit Number | เลขที่ใบอนุญาต') + fd('Work Issue Date | วันที่ออก') + fs('Work Place of Issue | สถานที่ออก', bi(WPLACE)) + fd('Work Expiry Date | วันที่หมดอายุ'),
+  L:() => fs('LTR Category | ประเภท LTR', LTR.join('|')) + ft('LTR Reference | เลขที่อ้างอิง') + fd('LTR Issue Date | วันที่อนุมัติ') + fd('LTR Expiry Date | วันที่หมดอายุ'),
+  C:() => fd('Submission Date | วันที่ยื่นขอยกเลิก *') + fd('Effective Date | วันที่มีผลจริง *'),
+  P:() => ft('New Passport | หนังสือเดินทางใหม่ *'), I:() => fd('Issue Date | วันที่ออกเอกสาร *'),
+  R:() => fd('Application Date | วันที่ยื่น *') + fd('Due Date | วันที่ครบกำหนด'),
+  T:() => fs('Tax Type | ภ.ง.ด.', TAX) + ft('Tax ID | เลขผู้เสียภาษี') + fs('Type of Income | ประเภทเงินได้', INCOME) + ft('Calendar Year | ปีภาษี *') + fd('Filing Date | วันที่ยื่น *') + fd('Issuance Date | วันที่ออก'),
+};
+
+function sift() {
+  const main = q('#main'), body = q('#main .im-box tbody'); if (!body || !LIST) return;
+  const word = (q('#main .o-search input').value || '').trim().toLowerCase();
+  const by = qa('.im-bar [data-k]', main).map(e => [+e.dataset.k, e.querySelector('.val').textContent]).filter(x => x[1] && x[1] !== 'All');
+  const rows = qa('tr:not(.im-none)', body); let n = 0;
+  rows.forEach((r, i) => { const ok = (!word || r.textContent.toLowerCase().includes(word)) && by.every(([k, v]) => LIST.data[i][k] === v); r.hidden = !ok; n += ok; });
+  const no = body.querySelector('.im-none'); if (no) no.remove();
+  if (!n) body.insertAdjacentHTML('beforeend', `<tr class="im-none"><td colspan="${LIST.cols.length}" class="o-empty">No data available</td></tr>`);
+}
+const wire = r => { const s = q('#main .o-search input'); if (/-add$/.test(r) || !s) return; s.oninput = sift; };
+document.addEventListener('ddchange', e => {
+  if (e.target.id === 'imWork') { const w = WORK.find(x => bi([x]) === e.detail); if (!w) return; q('#imType').innerHTML = `<div class="im-3 tight">${[...w[2]].map(k => SETS[k]()).join('')}</div>`; q('#imChip span').textContent = e.detail.replace('│', '|'); q('#imChip').classList.add('on'); }
+  else if (e.target.dataset.k != null && e.target.closest('.im-bar')) sift();
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (t.matches('[data-imbox]')) t.closest('.im-tb').querySelector('.im-card').hidden = !t.checked;
+  else if (t.matches('.im-tick') && t.closest('th')) qa('tbody .im-tick', t.closest('table')).forEach(x => { if (!x.closest('tr').hidden) x.checked = t.checked; });
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-imt]');
+  if (t) { qa('[data-imt]').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); }); qa('[data-imp]').forEach(x => { x.hidden = x.dataset.imp !== t.dataset.imt; }); return; }
+  if (e.target.closest('[data-imright]')) { const w = q('#main .im-box .o-tw'); w.scrollBy({left:w.scrollLeft + w.clientWidth >= w.scrollWidth - 4 ? -w.scrollWidth : w.clientWidth * .7, behavior:'smooth'}); return; }
+  if (e.target.closest('#imAddDep')) { const n = qa('.im-dep').length + 1; q('#imDep').insertAdjacentHTML('beforeend', `<div class="im-card im-dep"><div class="im-3">${S('Relation to Principal Applicant | ความสัมพันธ์', 'Spouse|Children|Parent')}${T('Name | ชื่อ-นามสกุล')}${S('Nationality | สัญชาติ', NAT.join('|'))}</div><button class="im-x" aria-label="Remove applicant ${n}">${ic('close')}</button></div>`); return; }
+  const x = e.target.closest('.im-x'); if (x) x.closest('.im-dep').remove();
+});
+Object.keys(P).forEach(r => { PAGES[r] = () => P[r](); INIT[r] = () => wire(r); });
+})();
+
+const sb = $('#sb'), fly = $('#fly'), ddm = $('#ddm');
+let flyIdx = -1;
+const current = () => (location.hash.replace(/^#\/?/,'') || 'immigration-matter').split('?')[0];
+const go = r => { location.hash = '#/'+r; };
+
+function renderSidebar(){
+  const r = current();
+  sb.innerHTML = `<div class="sb-logo" data-go="immigration-matter">${LOGO(34)}</div><div class="sb-list">${MENU.map((m,i)=>{
+    const active = m.route===r || (m.children && m.children.some(c=>c[1]===r));
+    return `<div class="sb-item ${active?'active':''} ${flyIdx===i?'flyopen':''}" data-i="${i}">${ic(m.icon)}<span>${m.label}</span>${m.isNew?'<span class="new-badge">NEW</span>':''}${m.children?ic('chevron-right','chev'):''}</div>`;
+  }).join('')}</div><div class="sb-ver">Versions 1.4</div>`;
+}
+function openFly(i, el){
+  const m = MENU[i]; flyIdx = i; const r = current();
+  fly.innerHTML = m.children.map(c=>`<div data-go="${c[1]}" class="${c[1]===r?'cur':''}">${c[0]}${c[2]?'<span class="new-badge">NEW</span>':''}</div>`).join('');
+  fly.classList.remove('hidden');
+  const top = el.getBoundingClientRect().top;
+  fly.style.top = Math.min(top, window.innerHeight - fly.offsetHeight - 8) + 'px';
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.toggle('flyopen', +x.dataset.i===i));
+}
+function closeFly(){ flyIdx=-1; fly.classList.add('hidden'); document.querySelectorAll('.sb-item.flyopen').forEach(x=>x.classList.remove('flyopen')); }
+sb.addEventListener('mouseenter',()=>sb.classList.add('open'));
+sb.addEventListener('mouseleave',()=>{ setTimeout(()=>{ if(flyIdx<0 && !sb.matches(':hover')) sb.classList.remove('open'); },60); });
+fly.addEventListener('mouseleave',()=>{});
+sb.addEventListener('click',e=>{
+  const it = e.target.closest('.sb-item'); if(!it) return;
+  const m = MENU[+it.dataset.i];
+  if(m.route){ closeFly(); sb.classList.remove('open'); go(m.route); }
+  else if(flyIdx===+it.dataset.i) closeFly(); else openFly(+it.dataset.i, it);
+});
+
+function renderHeader(r){
+  $('#hd').innerHTML = `<div class="hd-left"></div><div class="hd-right"><span class="demo-tag" title="Made-up data. Nothing is saved or sent.">DEMO · ตัวอย่าง<i> · do not enter real details</i></span><span class="hd-time">Current time<b id="clock">${fmtTime(now())}</b></span><div class="avatar">${USER.initials}</div><div class="hd-user" id="hdUser"><div><div class="nm">${USER.name}</div><div class="dp">${USER.dept}</div></div>${ic('chevron-down','mut')}</div></div>`;
+  $('#hdUser').onclick = (e) => { e.stopPropagation(); const ex=$('.pmenu'); if(ex){ex.remove();return;} const m=document.createElement('div'); m.className='pmenu'; m.innerHTML=`<div data-toast="Opens the My Profile page">${ic('account-circle-outline')} MY PROFILE</div><div data-toast="This is a demo, so there is nothing to log out of">${ic('logout')} LOGOUT</div>`; $('.hd-right').appendChild(m); };
+}
+setInterval(()=>{ const c=$('#clock'); if(c) c.textContent=fmtTime(now()); }, 15000);
+
+function render(){
+  const r = current();
+  if(!PAGES[r]){ location.replace('#/immigration-matter'); return; }
+  closeFly(); closeDD();
+  renderSidebar(); renderHeader(r);
+  $('#main').innerHTML = PAGES[r]();
+  sb.classList.remove('open');
+  window.scrollTo(0,0);
+  const t = MENU.flatMap(m=>m.children?m.children:[[m.label,m.route]]).find(c=>c[1]===r);
+  document.title = 'D-Time demo' + (t ? ' · '+t[0] : '');
+  if(INIT[r]) INIT[r]();
+}
+window.addEventListener('hashchange', render);
+
+let DD_T = null;
+function openDD(el){
+  DD_T = el; const r = el.getBoundingClientRect();
+  ddm.innerHTML = el.dataset.dd.split('|').map(o=>`<div class="ddm-o" data-v="${o.replace(/"/g,'&quot;')}">${o}</div>`).join('');
+  ddm.style.left = r.left+'px'; ddm.style.minWidth = r.width+'px';
+  ddm.classList.remove('hidden');
+  const below = r.bottom + 4; const h = ddm.offsetHeight;
+  ddm.style.top = (below + h > window.innerHeight ? Math.max(8, r.top - h - 4) : below) + 'px';
+}
+function closeDD(){ ddm.classList.add('hidden'); DD_T=null; }
+
+document.addEventListener('click', e => {
+  const opt = e.target.closest('.ddm-o');
+  if(opt && DD_T){ const v=opt.dataset.v; const val=DD_T.querySelector('.val'); if(val){ val.textContent=v; val.classList.remove('ph'); } DD_T.classList.add('has'); DD_T.dispatchEvent(new CustomEvent('ddchange',{detail:v,bubbles:true})); closeDD(); return; }
+  const dd = e.target.closest('[data-dd]');
+  if(dd && !e.target.closest('.tail2')){ if(DD_T===dd){ closeDD(); } else openDD(dd); return; }
+  if(!e.target.closest('#ddm')) closeDD();
+  if(!e.target.closest('.pmenu') && !e.target.closest('#hdUser')){ const p=$('.pmenu'); if(p) p.remove(); }
+  const g = e.target.closest('[data-go]'); if(g){ e.preventDefault(); closeFly(); go(g.dataset.go); return; }
+  const t = e.target.closest('[data-toast]'); if(t){ toast(t.dataset.toast); return; }
+  const x = e.target.closest('#main') && e.target.closest('.ico-act,.doc-link,.g-pager button,.n-pager button,.apchip .mdi-close,.chk,.o-field .mdi,.nc,a:not([href]),label');
+  if(x && !x.closest('[data-dd],[data-go]') && !(x.closest('.o-field,.nc,label')||x).querySelector('input,select,textarea') && !x.onclick
+    && (!x.matches('.nc') || x.querySelector('[class*="mdi-calendar"]')) && (!x.matches('.o-field .mdi') || /calendar|close/.test(x.className)) && (!x.matches('label') || /^(Transfer|Cash|Cheque)$/.test(x.textContent.trim()))) toast();
+  if(!e.target.closest('#sb') && !e.target.closest('#fly')){ if(flyIdx>=0){ closeFly(); } if(!sb.matches(':hover')) sb.classList.remove('open'); }
+  const pg = e.target.closest('.g-pager button, .n-pager button'); if(pg && /^\d+$/.test(pg.textContent.trim())){ const wrap=pg.parentElement; const navy=wrap.querySelector('.on.navy'); wrap.querySelectorAll('button').forEach(b=>{b.classList.remove('on');b.classList.remove('navy'); if(b.closest('.n-pager')&&/^\d+$/.test(b.textContent.trim()))b.classList.add('num');}); pg.classList.add('on'); pg.classList.remove('num'); if(navy) pg.classList.add('navy'); }
+});
+window.addEventListener('scroll', e => { if(e.target!==ddm) closeDD(); }, true);
+
+render();
+</script>
+</body>
+</html>
